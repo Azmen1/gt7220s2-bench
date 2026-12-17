@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bancada Linux - GT7220S2</title>
+<style type="text/css">
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #0d1218;
+  color: #e6edf3;
+  font-family: sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: rgba(56, 189, 248, 0.25);
+}
+#wrap {
+  padding: 3px 6px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.header-box {
+  background-color: #161e29;
+  border: 1px solid #263244;
+  border-radius: 5px;
+  padding: 3px 8px;
+}
+.title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #38bdf8;
+  line-height: 17px;
+}
+.subinfo {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tabs-cell {
+  width: 204px;
+  text-align: center;
+  vertical-align: middle;
+}
+.tab-btn {
+  display: inline-block;
+  padding: 5px 11px;
+  margin: 0 2px;
+  background-color: #1c2532;
+  border: 1px solid #324359;
+  border-radius: 4px;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: bold;
+  text-decoration: none;
+}
+.tab-active {
+  background-color: #1b4b6b;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+.clock-cell {
+  text-align: right;
+  vertical-align: middle;
+  width: 136px;
+}
+.clock-time {
+  font-size: 19px;
+  font-weight: bold;
+  color: #ffffff;
+  line-height: 20px;
+}
+.clock-date {
+  font-size: 10px;
+  color: #9fb0c4;
+}
+
+/* Row 1: Original 4 Summary Cards with Progress Bars */
+.row-gap {
+  margin-top: 4px;
+}
+.card-td {
+  padding: 0 2px;
+  vertical-align: top;
+}
+.card-td-first {
+  padding-left: 0;
+}
+.card-td-last {
+  padding-right: 0;
+}
+.card {
+  background-color: #161e29;
+  border: 1px solid #263244;
+  border-radius: 5px;
+  padding: 5px 7px;
+}
+.card-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #9fb0c4;
+  line-height: 13px;
+}
+.card-val {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-top: 2px;
+  line-height: 25px;
+}
+.card-sub {
+  font-size: 15px;
+  font-weight: bold;
+  color: #e2e8f0;
+  margin-top: 4px;
+  line-height: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: #0b0f14;
+  border-radius: 3px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 6px;
+  width: 0%;
+  background-color: #38bdf8;
+  border-radius: 3px;
+}
+.bar-warn { background-color: #f59e0b; }
+.bar-hot { background-color: #ef4444; }
+.bar-ok { background-color: #22c55e; }
+
+/* Row 2: 4 Live System Monitor Mini Charts */
+.chart-card {
+  background-color: #161e29;
+  border: 1px solid #263244;
+  border-radius: 5px;
+  padding: 3px 5px 4px 5px;
+}
+.chart-head {
+  font-size: 12px;
+  color: #e2e8f0;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 14px;
+}
+.chart-name {
+  font-weight: bold;
+  color: #f8fafc;
+}
+canvas {
+  display: block;
+  width: 99%;
+  background-color: #0b0f14;
+  border: 1px solid #1e2938;
+  border-radius: 3px;
+}
+
+/* Row 3: 8 Stream Deck Touch Buttons */
+.btn-table {
+  margin-top: 4px;
+}
+.btn-td {
+  padding: 2px;
+}
+.btn-td-first {
+  padding-left: 0;
+}
+.btn-td-last {
+  padding-right: 0;
+}
+.btn {
+  display: block;
+  width: 100%;
+  height: 39px;
+  background-color: #1d2836;
+  border: 1px solid #324359;
+  border-radius: 5px;
+  color: #f1f5f9;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 37px;
+  text-decoration: none;
+}
+.btn:active {
+  background-color: #2563eb;
+  border-color: #60a5fa;
+}
+.btn-accent {
+  background-color: #173042;
+  border-color: #2b5b7a;
+  color: #7dd3fc;
+}
+.btn-clean {
+  background-color: #163329;
+  border-color: #27634d;
+  color: #86efac;
+}
+
+/* View 2: Full-width System Monitor Graphs */
+.graph-panel {
+  margin-top: 4px;
+  background-color: #161e29;
+  border: 1px solid #263244;
+  border-radius: 5px;
+  padding: 3px 6px 4px 6px;
+}
+.graph-head {
+  font-size: 13px;
+  font-weight: bold;
+  color: #e2e8f0;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.graph-title {
+  font-weight: bold;
+  color: #f8fafc;
+  margin-right: 6px;
+}
+.c-blue { color: #38bdf8; }
+.c-orange { color: #fb923c; }
+.c-rose { color: #fb7185; }
+.c-green { color: #4ade80; }
+.c-muted { color: #94a3b8; }
+
+.footer-box {
+  margin-top: 3px;
+  background-color: #121821;
+  border: 1px solid #222d3d;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: #22c55e;
+  margin-right: 6px;
+}
+.status-err {
+  background-color: #ef4444;
+}
+body.app-mode .clock-cell {
+  display: none;
+}
+body.app-mode .header-box {
+  padding: 2px 7px;
+}
+body.app-mode .title {
+  font-size: 14px;
+  line-height: 15px;
+}
+body.app-mode .subinfo {
+  font-size: 13px;
+}
+body.app-mode .footer-box {
+  padding: 3px 8px;
+  margin-top: 3px;
+  font-size: 12px;
+}
+body.app-mode .btn {
+  height: 44px;
+  line-height: 42px;
+  font-size: 15px;
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="header-box">
+    <table>
+      <tr>
+        <td>
+          <div class="title">BANCADA LINUX</div>
+          <div class="subinfo" id="host-sub">Conectando ao PC...</div>
+        </td>
+        <td class="tabs-cell">
+          <a href="javascript:void(0)" id="tab-panel" class="tab-btn tab-active" onclick="setView('panel'); return false;">PAINEL</a>
+          <a href="javascript:void(0)" id="tab-graphs" class="tab-btn" onclick="setView('graphs'); return false;">GR&Aacute;FICOS</a>
+        </td>
+        <td class="clock-cell">
+          <div class="clock-time" id="clock-time">--:--:--</div>
+          <div class="clock-date" id="clock-date">--/--/----</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- VIEW 1: PAINEL COMPLETO (4 Cards + 4 Graficos em Tempo Real + 8 Botoes) -->
+  <div id="view-panel">
+    <!-- Row 1: Original 4 Summary Cards -->
+    <div class="row-gap">
+      <table>
+        <tr>
+          <td class="card-td card-td-first">
+            <div class="card">
+              <div class="card-label">CPU PC</div>
+              <div class="card-val" id="cpu-val">--%</div>
+              <div class="bar-bg"><div class="bar-fill" id="cpu-bar"></div></div>
+              <div class="card-sub" id="cpu-sub">Temp: -- &deg;C</div>
+            </div>
+          </td>
+          <td class="card-td">
+            <div class="card">
+              <div class="card-label">RAM PC</div>
+              <div class="card-val" id="ram-val">--%</div>
+              <div class="bar-bg"><div class="bar-fill bar-ok" id="ram-bar"></div></div>
+              <div class="card-sub" id="ram-sub">-- / -- GB</div>
+            </div>
+          </td>
+          <td class="card-td">
+            <div class="card">
+              <div class="card-label">DISCO</div>
+              <div class="card-val" id="disk-val">--%</div>
+              <div class="bar-bg"><div class="bar-fill" id="disk-bar"></div></div>
+              <div class="card-sub" id="disk-sub">-- GB livres</div>
+            </div>
+          </td>
+          <td class="card-td card-td-last">
+            <div class="card">
+              <div class="card-label">&Aacute;UDIO PC</div>
+              <div class="card-val" id="vol-val">--%</div>
+              <div class="bar-bg"><div class="bar-fill bar-ok" id="vol-bar"></div></div>
+              <div class="card-sub" id="vol-sub">Sa&iacute;da padr&atilde;o</div>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Row 2: 4 Real-Time System Monitor Graphs -->
+    <div class="row-gap">
+      <table>
+        <tr>
+          <td class="card-td card-td-first">
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-name">CPU</span> <span id="mc-cpu" class="c-muted">12 cores</span></div>
+              <canvas id="c-p-cpu" width="174" height="134"></canvas>
+            </div>
+          </td>
+          <td class="card-td">
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-name">MEM</span> <span id="mc-ram" class="c-muted">--</span></div>
+              <canvas id="c-p-ram" width="174" height="134"></canvas>
+            </div>
+          </td>
+          <td class="card-td">
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-name">REDE</span> <span id="mc-net" class="c-muted">--</span></div>
+              <canvas id="c-p-net" width="174" height="134"></canvas>
+            </div>
+          </td>
+          <td class="card-td card-td-last">
+            <div class="chart-card">
+              <div class="chart-head"><span class="chart-name">DISCO</span> <span id="mc-disk" class="c-muted">--</span></div>
+              <canvas id="c-p-disk" width="174" height="134"></canvas>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Row 3: 8 Stream Deck Touch Buttons -->
+    <table class="btn-table">
+      <tr>
+        <td class="btn-td btn-td-first"><a href="javascript:void(0)" class="btn btn-accent" onclick="sendCmd('vol_down'); return false;">VOL -</a></td>
+        <td class="btn-td"><a href="javascript:void(0)" class="btn btn-accent" onclick="sendCmd('vol_up'); return false;">VOL +</a></td>
+        <td class="btn-td"><a href="javascript:void(0)" class="btn btn-accent" onclick="sendCmd('vol_mute'); return false;">MUDO</a></td>
+        <td class="btn-td btn-td-last"><a href="javascript:void(0)" class="btn btn-clean" onclick="sendCmd('tablet_clean'); return false;">LIMPAR TAB</a></td>
+      </tr>
+      <tr>
+        <td class="btn-td btn-td-first"><a href="javascript:void(0)" class="btn" onclick="sendCmd('open_terminal'); return false;">TERMINAL</a></td>
+        <td class="btn-td"><a href="javascript:void(0)" class="btn" onclick="sendCmd('open_files'); return false;">ARQUIVOS</a></td>
+        <td class="btn-td"><a href="javascript:void(0)" class="btn" onclick="sendCmd('open_code'); return false;">VS CODE</a></td>
+        <td class="btn-td btn-td-last"><a href="javascript:void(0)" class="btn" onclick="fetchMetrics(true); return false;">ATUALIZAR</a></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- VIEW 2: GRAFICOS (GNOME System Monitor full-width) -->
+  <div id="view-graphs" style="display: none;">
+    <div class="graph-panel">
+      <div class="graph-head">
+        <span class="graph-title">CPU</span>
+        <span id="g-cpu-info" class="c-muted">--%</span>
+      </div>
+      <canvas id="c-g-cpu" width="770" height="68"></canvas>
+    </div>
+
+    <div class="graph-panel">
+      <div class="graph-head">
+        <span class="graph-title">Mem&oacute;ria e Swap</span>
+        <span id="g-ram-info" class="c-muted">--</span>
+      </div>
+      <canvas id="c-g-ram" width="770" height="60"></canvas>
+    </div>
+
+    <div class="graph-panel">
+      <div class="graph-head">
+        <span class="graph-title">Rede</span>
+        <span id="g-net-info" class="c-muted">--</span>
+      </div>
+      <canvas id="c-g-net" width="770" height="60"></canvas>
+    </div>
+
+    <div class="graph-panel">
+      <div class="graph-head">
+        <span class="graph-title">Disco</span>
+        <span id="g-disk-info" class="c-muted">--</span>
+      </div>
+      <canvas id="c-g-disk" width="770" height="60"></canvas>
+    </div>
+  </div>
+
+  <div class="footer-box">
+    <span class="status-dot" id="status-dot"></span>
+    <span id="status-msg">Pronto.</span>
+  </div>
+</div>
+
+<script type="text/javascript">
+var busy = false;
+var isAppMode = window.location.search && window.location.search.indexOf('app=1') !== -1;
+var currentView = 'panel';
+var lastMetrics = null;
+var CORE_COLORS = [
+  '#ef4444', '#f97316', '#eab308', '#22c55e',
+  '#10b981', '#38bdf8', '#3b82f6', '#6366f1',
+  '#a855f7', '#d946ef', '#fb7185', '#fde047'
+];
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+function fmtRate(bps) {
+  var val = bps || 0;
+  if (val < 1024) {
+    return val + ' B/s';
+  }
+  if (val < 1048576) {
+    return (val / 1024).toFixed(1) + 'K';
+  }
+  return (val / 1048576).toFixed(1) + 'M';
+}
+
+function fmtRateLong(bps) {
+  var val = bps || 0;
+  if (val < 1024) {
+    return val + ' B/s';
+  }
+  if (val < 1048576) {
+    return (val / 1024).toFixed(1) + ' KiB/s';
+  }
+  return (val / 1048576).toFixed(1) + ' MiB/s';
+}
+
+function setBar(el, pct, defaultClass) {
+  var clamped = pct;
+  if (clamped < 0) { clamped = 0; }
+  if (clamped > 100) { clamped = 100; }
+  el.style.width = clamped + '%';
+  var cls = 'bar-fill ' + defaultClass;
+  if (pct >= 85) {
+    cls = 'bar-fill bar-hot';
+  } else if (pct >= 65) {
+    cls = 'bar-fill bar-warn';
+  }
+  el.className = cls;
+}
+
+function setView(mode) {
+  currentView = mode === 'graphs' ? 'graphs' : 'panel';
+  byId('view-panel').style.display = currentView === 'panel' ? 'block' : 'none';
+  byId('view-graphs').style.display = currentView === 'graphs' ? 'block' : 'none';
+  byId('tab-panel').className = currentView === 'panel' ? 'tab-btn tab-active' : 'tab-btn';
+  byId('tab-graphs').className = currentView === 'graphs' ? 'tab-btn tab-active' : 'tab-btn';
+  if (lastMetrics) {
+    renderCharts(lastMetrics);
+  }
+}
+
+function drawGrid(ctx, w, h, rows, cols) {
+  var i;
+  ctx.fillStyle = '#0b0f14';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#1b2430';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (i = 1; i < rows; i++) {
+    var y = Math.round((h * i) / rows) + 0.5;
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+  }
+  for (i = 1; i < cols; i++) {
+    var x = Math.round((w * i) / cols) + 0.5;
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+  }
+  ctx.stroke();
+}
+
+function drawSeries(ctx, w, h, seriesList, colors, maxVal, fillFirst, lineW) {
+  var s, i, arr, len, stepX, x, y, val, col;
+  var cap = maxVal > 0 ? maxVal : 1;
+  for (s = 0; s < seriesList.length; s++) {
+    arr = seriesList[s];
+    if (!arr || arr.length === 0) { continue; }
+    col = colors[s % colors.length];
+    len = arr.length;
+    stepX = w / 59.0;
+    var startOffset = (60 - len) * stepX;
+
+    ctx.beginPath();
+    for (i = 0; i < len; i++) {
+      val = arr[i];
+      if (val < 0) { val = 0; }
+      if (val > cap) { val = cap; }
+      x = startOffset + i * stepX;
+      y = (h - 2) - ((val / cap) * (h - 4));
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lineW || 1.5;
+    ctx.stroke();
+
+    if (fillFirst && s === 0 && len > 1) {
+      ctx.lineTo(startOffset + (len - 1) * stepX, h - 1);
+      ctx.lineTo(startOffset, h - 1);
+      ctx.closePath();
+      ctx.fillStyle = fillFirst;
+      ctx.fill();
+    }
+  }
+}
+
+function maxInArrays(arrays, minFloor) {
+  var m = minFloor || 1024;
+  var s, i;
+  for (s = 0; s < arrays.length; s++) {
+    var a = arrays[s] || [];
+    for (i = 0; i < a.length; i++) {
+      if (a[i] > m) { m = a[i]; }
+    }
+  }
+  return m * 1.15;
+}
+
+function renderCanvas(id, seriesList, colors, maxVal, fillFirst, rows, cols, lineW) {
+  var canvas = byId(id);
+  if (!canvas || !canvas.getContext) { return; }
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width;
+  var h = canvas.height;
+  drawGrid(ctx, w, h, rows, cols);
+  drawSeries(ctx, w, h, seriesList, colors, maxVal, fillFirst, lineW);
+}
+
+function renderCharts(data) {
+  var h = data.history || {};
+  var netMax = maxInArrays([h.net_rx || [], h.net_tx || []], 4096);
+  var diskMax = maxInArrays([h.disk_r || [], h.disk_w || []], 65536);
+
+  if (currentView === 'panel') {
+    var cpuSeries = (h.cpu_cores && h.cpu_cores.length > 0) ? h.cpu_cores : [h.cpu || []];
+    renderCanvas('c-p-cpu', cpuSeries, CORE_COLORS, 100, null, 5, 4, 1.2);
+    renderCanvas('c-p-ram', [h.ram || [], h.swap || []], ['#fb7185', '#4ade80'], 100, 'rgba(251, 113, 133, 0.16)', 5, 4, 1.5);
+    renderCanvas('c-p-net', [h.net_rx || [], h.net_tx || []], ['#38bdf8', '#fb923c'], netMax, 'rgba(56, 189, 248, 0.16)', 5, 4, 1.5);
+    renderCanvas('c-p-disk', [h.disk_r || [], h.disk_w || []], ['#38bdf8', '#fb923c'], diskMax, 'rgba(56, 189, 248, 0.16)', 5, 4, 1.5);
+  } else {
+    var gCpuSeries = (h.cpu_cores && h.cpu_cores.length > 0) ? h.cpu_cores : [h.cpu || []];
+    renderCanvas('c-g-cpu', gCpuSeries, CORE_COLORS, 100, null, 5, 6, 1.3);
+    renderCanvas('c-g-ram', [h.ram || [], h.swap || []], ['#fb7185', '#4ade80'], 100, 'rgba(251, 113, 133, 0.16)', 4, 6, 1.8);
+    renderCanvas('c-g-net', [h.net_rx || [], h.net_tx || []], ['#38bdf8', '#fb923c'], netMax, 'rgba(56, 189, 248, 0.16)', 4, 6, 1.8);
+    renderCanvas('c-g-disk', [h.disk_r || [], h.disk_w || []], ['#38bdf8', '#fb923c'], diskMax, 'rgba(56, 189, 248, 0.16)', 4, 6, 1.8);
+  }
+}
+
+function updateVolumeUI(vol) {
+  if (!vol || !vol.available) {
+    byId('vol-val').innerHTML = 'n/d';
+    byId('vol-sub').innerHTML = 'Sem controle';
+    byId('vol-bar').style.width = '0%';
+    return;
+  }
+  if (vol.muted) {
+    byId('vol-val').innerHTML = 'MUDO';
+    byId('vol-sub').innerHTML = 'N&iacute;vel: ' + vol.percent + '%';
+    byId('vol-bar').className = 'bar-fill bar-warn';
+    byId('vol-bar').style.width = (vol.percent > 100 ? 100 : vol.percent) + '%';
+  } else {
+    byId('vol-val').innerHTML = vol.percent + '%';
+    byId('vol-sub').innerHTML = 'Som ativo';
+    byId('vol-bar').className = 'bar-fill bar-ok';
+    byId('vol-bar').style.width = (vol.percent > 100 ? 100 : vol.percent) + '%';
+  }
+}
+
+function applyMetrics(data) {
+  lastMetrics = data;
+  byId('clock-time').innerHTML = data.clock || '--:--:--';
+  byId('clock-date').innerHTML = (data.weekday ? data.weekday + ', ' : '') + (data.date || '');
+
+  var tabText = 'Tab: offline';
+  if (data.tablet && data.tablet.connected) {
+    tabText = 'Tab Bat: ' + (data.tablet.level !== null ? data.tablet.level + '%' : '?') + (data.tablet.charging ? ' (USB)' : '');
+  }
+  if (isAppMode) {
+    byId('host-sub').innerHTML = 'PC ' + (data.host_ip || '-') + '  |  Ligado h\u00e1 ' + (data.uptime || '-');
+  } else {
+    byId('host-sub').innerHTML = 'PC ' + (data.host_ip || '-') + ' | Up: ' + (data.uptime || '-') + ' | ' + tabText;
+  }
+
+  var cpu = typeof data.cpu_percent === 'number' ? data.cpu_percent : 0;
+  var tempStr = data.cpu_temp_c !== null ? (data.cpu_temp_c + ' &deg;C') : 'n/d';
+  byId('cpu-val').innerHTML = cpu + '%';
+  setBar(byId('cpu-bar'), cpu, '');
+  byId('cpu-sub').innerHTML = 'Temp: ' + tempStr;
+  var coreCount = (data.cpu_cores && data.cpu_cores.length) ? data.cpu_cores.length : 1;
+  byId('mc-cpu').innerHTML = coreCount + ' cores';
+
+  if (data.ram) {
+    byId('ram-val').innerHTML = data.ram.percent + '%';
+    setBar(byId('ram-bar'), data.ram.percent, 'bar-ok');
+    byId('ram-sub').innerHTML = data.ram.used_gb + ' / ' + data.ram.total_gb + ' GB';
+    byId('mc-ram').innerHTML = '<span class="c-rose">C:' + data.ram.cache_gb + 'G</span> <span class="c-green">Sw:' + data.ram.swap_percent + '%</span>';
+    byId('g-ram-info').innerHTML = '<span class="c-rose">RAM: ' + data.ram.used_gb + ' / ' + data.ram.total_gb + ' GB (' + data.ram.percent + '%)</span>' +
+      ' &middot; Cache: ' + data.ram.cache_gb + ' GB &middot; ' +
+      '<span class="c-green">Swap: ' + data.ram.swap_percent + '%</span>';
+  }
+
+  if (data.disk) {
+    byId('disk-val').innerHTML = data.disk.percent + '%';
+    setBar(byId('disk-bar'), data.disk.percent, '');
+    byId('disk-sub').innerHTML = data.disk.free_gb + ' GB livres';
+  }
+
+  if (data.volume) {
+    updateVolumeUI(data.volume);
+  }
+
+  if (data.net) {
+    byId('mc-net').innerHTML = '<span class="c-blue">&darr;' + fmtRate(data.net.rx_bps) + '</span> <span class="c-orange">&uarr;' + fmtRate(data.net.tx_bps) + '</span>';
+    byId('g-net-info').innerHTML = '<span class="c-blue">&darr; Rec: ' + fmtRateLong(data.net.rx_bps) + ' (' + data.net.total_rx_gb + ' GiB)</span>' +
+      ' &middot; <span class="c-orange">&uarr; Env: ' + fmtRateLong(data.net.tx_bps) + ' (' + data.net.total_tx_gb + ' GiB)</span>';
+  }
+
+  if (data.disk_io && data.disk) {
+    byId('mc-disk').innerHTML = '<span class="c-blue">R:' + fmtRate(data.disk_io.read_bps) + '</span> <span class="c-orange">W:' + fmtRate(data.disk_io.write_bps) + '</span>';
+    byId('g-disk-info').innerHTML = '<span class="c-blue">&darr; Leit: ' + fmtRateLong(data.disk_io.read_bps) + ' (' + data.disk_io.total_read_gb + ' GiB)</span>' +
+      ' &middot; <span class="c-orange">&uarr; Escr: ' + fmtRateLong(data.disk_io.write_bps) + ' (' + data.disk_io.total_write_gb + ' GiB)</span>' +
+      ' &middot; Livre: ' + data.disk.free_gb + ' GB';
+  }
+
+  var coresHtml = 'Total: <b>' + cpu + '%</b> &middot; Temp: ' + tempStr;
+  if (data.cpu_cores && data.cpu_cores.length > 0) {
+    var topParts = [];
+    var idx;
+    for (idx = 0; idx < data.cpu_cores.length && idx < 6; idx++) {
+      topParts.push('<span style="color:' + CORE_COLORS[idx] + '">C' + (idx + 1) + ':' + data.cpu_cores[idx] + '%</span>');
+    }
+    coresHtml = coresHtml + ' &middot; ' + topParts.join(' ');
+    if (data.cpu_cores.length > 6) {
+      coresHtml = coresHtml + ' (+' + (data.cpu_cores.length - 6) + ')';
+    }
+  }
+  byId('g-cpu-info').innerHTML = coresHtml;
+
+  renderCharts(data);
+}
+
+function setStatus(ok, text) {
+  byId('status-dot').className = ok ? 'status-dot' : 'status-dot status-err';
+  byId('status-msg').innerHTML = text;
+}
+
+function fetchMetrics(manual) {
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/api/metrics?t=' + (new Date()).getTime(), true);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) { return; }
+    if (xhr.status === 200) {
+      try {
+        var data = JSON.parse(xhr.responseText);
+        applyMetrics(data);
+        if (manual) {
+          setStatus(true, 'Atualizado agora.');
+        } else if (byId('status-dot').className.indexOf('status-err') !== -1) {
+          setStatus(true, 'Reconectado ao PC.');
+        }
+      } catch (e) {
+        setStatus(false, 'Erro ao ler dados.');
+      }
+    } else {
+      setStatus(false, 'Sem resposta do PC (HTTP ' + xhr.status + ').');
+    }
+  };
+  xhr.send(null);
+}
+
+function sendCmd(cmd) {
+  if (busy) { return; }
+  busy = true;
+  setStatus(true, 'Executando: ' + cmd + '...');
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/action?cmd=' + encodeURIComponent(cmd), true);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) { return; }
+    busy = false;
+    try {
+      var res = JSON.parse(xhr.responseText);
+      if (xhr.status === 200 && res.ok) {
+        setStatus(true, res.message || 'Comando executado.');
+        if (res.volume) { updateVolumeUI(res.volume); }
+      } else {
+        setStatus(false, res.error || ('Falha (HTTP ' + xhr.status + ')'));
+      }
+    } catch (e) {
+      setStatus(false, 'Erro na resposta da acao.');
+    }
+    fetchMetrics(false);
+  };
+  xhr.send('');
+}
+
+if (isAppMode) {
+  document.body.className = 'app-mode';
+  var appPanelIds = ['c-p-cpu', 'c-p-ram', 'c-p-net', 'c-p-disk'];
+  var ai;
+  for (ai = 0; ai < appPanelIds.length; ai++) {
+    var pc = byId(appPanelIds[ai]);
+    if (pc) { pc.height = 176; }
+  }
+  var appGraphSpecs = [
+    ['c-g-cpu', 86],
+    ['c-g-ram', 78],
+    ['c-g-net', 78],
+    ['c-g-disk', 78]
+  ];
+  for (ai = 0; ai < appGraphSpecs.length; ai++) {
+    var gc = byId(appGraphSpecs[ai][0]);
+    if (gc) { gc.height = appGraphSpecs[ai][1]; }
+  }
+}
+if (window.location.search && window.location.search.indexOf('view=graphs') !== -1) {
+  setView('graphs');
+}
+fetchMetrics(true);
+setInterval(function() { fetchMetrics(false); }, 1500);
+</script>
+</body>
+</html>

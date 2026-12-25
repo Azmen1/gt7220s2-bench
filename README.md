@@ -6,13 +6,17 @@ Conjunto completo para transformar um tablet **GT7220S2 (Android 4.0.4 / API 15)
 
 ## Capturas no Tablet (GT7220S2)
 
-<p align="center">
-  <img src="docs/media/tablet_pc_panel_live.gif" alt="Painel de bancada ao vivo no GT7220S2" width="640" />
-</p>
+| Painel ao vivo (`PAINEL`) | Gráficos em largura total (`GRÁFICOS`) |
+| :---: | :---: |
+| ![Painel de bancada ao vivo no GT7220S2](docs/media/tablet_pc_panel_live.gif) | ![Gráficos ao vivo no GT7220S2](docs/media/tablet_pc_graphs_live.gif) |
 
-| Launcher (`MainActivity`) | Painel ao vivo (`PcPanelActivity`) | Central Offline (`FileHubActivity`) |
+| Launcher (`MainActivity`) | Painel (`PcPanelActivity`) | Gráficos (`GRÁFICOS`) |
 | :---: | :---: | :---: |
-| ![Launcher Home no GT7220S2](docs/media/tablet_launcher_home.png) | ![Painel PC ao vivo no GT7220S2](docs/media/tablet_pc_panel.png) | ![Central Offline no GT7220S2](docs/media/tablet_file_hub.png) |
+| ![Launcher Home no GT7220S2](docs/media/tablet_launcher_home.png) | ![Painel PC no GT7220S2](docs/media/tablet_pc_panel.png) | ![Gráficos em largura total no GT7220S2](docs/media/tablet_pc_graphs.png) |
+
+| Central Offline (`FileHubActivity`) | Biblioteca (`ReadingListActivity`) |
+| :---: | :---: |
+| ![Central Offline no GT7220S2](docs/media/tablet_file_hub.png) | ![Biblioteca de Leitura no GT7220S2](docs/media/tablet_reading_list.png) |
 
 ---
 

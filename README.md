@@ -6,9 +6,13 @@ Conjunto completo para transformar um tablet **GT7220S2 (Android 4.0.4 / API 15)
 
 ## Capturas no Tablet (GT7220S2)
 
-| Tela inicial (`MainActivity`) | Central Offline (`FileHubActivity`) |
-| :---: | :---: |
-| ![Launcher Home no GT7220S2](docs/media/tablet_launcher_home.png) | ![Central Offline no GT7220S2](docs/media/tablet_file_hub.png) |
+<p align="center">
+  <img src="docs/media/tablet_pc_panel_live.gif" alt="Painel de bancada ao vivo no GT7220S2" width="640" />
+</p>
+
+| Launcher (`MainActivity`) | Painel ao vivo (`PcPanelActivity`) | Central Offline (`FileHubActivity`) |
+| :---: | :---: | :---: |
+| ![Launcher Home no GT7220S2](docs/media/tablet_launcher_home.png) | ![Painel PC ao vivo no GT7220S2](docs/media/tablet_pc_panel.png) | ![Central Offline no GT7220S2](docs/media/tablet_file_hub.png) |
 
 ---
 

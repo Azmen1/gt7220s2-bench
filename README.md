@@ -4,6 +4,14 @@ Conjunto completo para transformar um tablet **GT7220S2 (Android 4.0.4 / API 15)
 
 ---
 
+## Capturas no Tablet (GT7220S2)
+
+| Tela inicial (`MainActivity`) | Central Offline (`FileHubActivity`) |
+| :---: | :---: |
+| ![Launcher Home no GT7220S2](docs/media/tablet_launcher_home.png) | ![Central Offline no GT7220S2](docs/media/tablet_file_hub.png) |
+
+---
+
 ## 1. Servidor de Bancada (`server.py` + `static/index.html`)
 
 - **Monitor ao vivo sem dependências externas** (Python 3 padrão + HTTP na porta `8765`, restrito à rede local privada):

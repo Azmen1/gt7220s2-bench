@@ -1,57 +1,57 @@
 # GT7220S2 Bench Toolkit
 
-Conjunto completo para transformar um tablet **GT7220S2 (Android 4.0.4 / API 15)** em **painel de bancada em tempo real do PC Linux** com **Launcher Android nativo** (tela inicial dedicada para uso conectado ou 100% offline para leitura, vídeos, imagens e TV Digital).
+A complete toolkit to repurpose a **GT7220S2 tablet (Android 4.0.4 / API 15)** into a **real-time Linux PC bench monitor** with a **native Android launcher** (dedicated home screen for connected use or 100% offline reading, videos, images, and Digital TV).
 
 ---
 
-## Capturas no Tablet (GT7220S2)
+## Screenshots on the Tablet (GT7220S2)
 
-| Painel ao vivo (`PAINEL`) | Gráficos em largura total (`GRÁFICOS`) |
+| Live Panel (`PAINEL`) | Full-Width Graphs (`GRÁFICOS`) |
 | :---: | :---: |
-| ![Painel de bancada ao vivo no GT7220S2](docs/media/tablet_pc_panel_live.gif) | ![Gráficos ao vivo no GT7220S2](docs/media/tablet_pc_graphs_live.gif) |
+| ![Live bench monitor on GT7220S2](docs/media/tablet_pc_panel_live.gif) | ![Live full-width graphs on GT7220S2](docs/media/tablet_pc_graphs_live.gif) |
 
-| Launcher (`MainActivity`) | Painel (`PcPanelActivity`) | Gráficos (`GRÁFICOS`) |
+| Launcher (`MainActivity`) | Panel (`PcPanelActivity`) | Graphs (`GRÁFICOS`) |
 | :---: | :---: | :---: |
-| ![Launcher Home no GT7220S2](docs/media/tablet_launcher_home.png) | ![Painel PC no GT7220S2](docs/media/tablet_pc_panel.png) | ![Gráficos em largura total no GT7220S2](docs/media/tablet_pc_graphs.png) |
+| ![Launcher home on GT7220S2](docs/media/tablet_launcher_home.png) | ![PC panel on GT7220S2](docs/media/tablet_pc_panel.png) | ![Full-width graphs on GT7220S2](docs/media/tablet_pc_graphs.png) |
 
-| Central Offline (`FileHubActivity`) | Biblioteca (`ReadingListActivity`) |
+| Offline Hub (`FileHubActivity`) | Library (`ReadingListActivity`) |
 | :---: | :---: |
-| ![Central Offline no GT7220S2](docs/media/tablet_file_hub.png) | ![Biblioteca de Leitura no GT7220S2](docs/media/tablet_reading_list.png) |
+| ![Offline media hub on GT7220S2](docs/media/tablet_file_hub.png) | ![Reading library on GT7220S2](docs/media/tablet_reading_list.png) |
 
 ---
 
-## 1. Servidor de Bancada (`server.py` + `static/index.html`)
+## 1. Bench Server (`server.py` + `static/index.html`)
 
-- **Monitor ao vivo sem dependências externas** (Python 3 padrão + HTTP na porta `8765`, restrito à rede local privada):
-  - **4 cards superiores:** CPU (`%` + temperatura real), RAM (`usada / total`, cache e swap), Disco livre e Áudio do PC via PipeWire (`wpctl`).
-  - **4 gráficos em tempo real estilo GNOME System Monitor** (janela de 60 s via `<canvas>` 2D): núcleos da CPU, Memória/Swap, Rede (`↓ RX` / `↑ TX`) e Disco (`Leitura` / `Escrita`), com aba **`GRÁFICOS`** em largura total.
-  - **8 botões de toque estilo Stream Deck:** `VOL -`, `VOL +`, `MUDO`, `LIMPAR TAB` (limpa apps em segundo plano no tablet via ADB), `TERMINAL`, `ARQUIVOS`, `VS CODE` e `ATUALIZAR`.
-  - Compatível com Android 4.0.4 WebKit legado (ES5 + CSS clássico) e modo ampliado `?app=1` para o app nativo.
+- **Zero-dependency live monitor** (Python 3 stdlib + HTTP on port `8765`, restricted to the private local network):
+  - **4 top summary cards:** CPU (`%` + real temperature), RAM (`used / total`, cache, and swap), free disk space, and PC audio via PipeWire (`wpctl`).
+  - **4 real-time GNOME System Monitor-style graphs** (60 s rolling window via 2D `<canvas>`): CPU cores, Memory/Swap, Network (`↓ RX` / `↑ TX`), and Disk (`Read` / `Write`), plus a full-width **`GRÁFICOS`** (Graphs) tab.
+  - **8 Stream Deck-style touch buttons:** `VOL -`, `VOL +`, `MUDO` (Mute), `LIMPAR TAB` (kills background apps on the tablet via ADB), `TERMINAL`, `ARQUIVOS` (Files), `VS CODE`, and `ATUALIZAR` (Refresh).
+  - Compatible with legacy Android 4.0.4 WebKit (ES5 + classic CSS) with a scaled `?app=1` mode for the native app.
 
-Para iniciar o servidor e abrir o painel no tablet conectado:
+Start the server and open the panel on the connected tablet:
 
 ```bash
 ./start_bench.sh
 ```
 
-> Se o firewall (`ufw`) bloquear a porta `8765` na rede local, libere apenas a sub-rede da sua LAN:
+> If your firewall (`ufw`) blocks port `8765` on the local network, allow only your LAN subnet:
 > `sudo ufw allow from 192.168.2.0/24 to any port 8765 proto tcp`
 
 ---
 
-## 2. Launcher Nativo Android 4.0.4 (`android-launcher/`)
+## 2. Native Android 4.0.4 Launcher (`android-launcher/`)
 
-App + Launcher oficial (`CATEGORY_HOME`) escrito em Java puro compatível com **Android 4.0.4 (API 15)**, compilado sem Android Studio:
+Official app + Home launcher (`CATEGORY_HOME`) written in pure Java compatible with **Android 4.0.4 (API 15)**, built without Android Studio:
 
-- **Barra superior:** Wi-Fi, bateria (com indicação de carga `%+`), relógio e configurações (`⚙`).
-- **Tela Inicial (`MainActivity`):** 2 cartões centralizados — **`PC PANEL`** (com bolinha verde/vermelha indicando se o PC está online) e **`file`**.
-- **Tela 1 — `PC PANEL` (`PcPanelActivity`):** tela cheia com `FLAG_KEEP_SCREEN_ON`, modo `LOW_PROFILE` na barra do sistema e tela de reconexão automática se o PC estiver desligado.
-- **Tela 2 — `FILE` (`FileHubActivity`):** central offline com **`Leitura`**, **`Vídeos`**, **`Imagens`** e **`TV Digital`** (`com.telechips.android.isdbt`).
-  - **Leitor embutido (`ReaderActivity`):** abre pastas `.bbook` (PDF convertido) e arquivos `.txt`/`.md`/`.html`, salva posição para **"Continuar de onde parou"**, suporta **Modo Escuro/Claro**, **Modo Leitura (sépia)**, controle de brilho, e exibe/oculta controles por **duplo clique / 1 clique**.
-  - **Player de Vídeo (`VideoPlayerActivity`):** salva minuto/segundo para **"Continuar de onde parou"**, suporta legendas `.srt` e faixas extras de áudio sincronizadas, Volume/Brilho na engrenagem e **duplo clique para pausar/trocar faixas**.
-- **Rotação:** automática por sensor (`sensorLandscape` no painel/hub/vídeo e `fullSensor` em leitura/imagens) + trava manual **`Invertida 180° (cabo embaixo)`** na engrenagem `⚙`.
+- **Top bar:** Wi-Fi status, battery (with charging indicator `%+`), clock, and settings (`⚙`).
+- **Home screen (`MainActivity`):** 2 centered tiles — **`PC PANEL`** (with green/red dot showing whether the PC is online) and **`file`**.
+- **Screen 1 — `PC PANEL` (`PcPanelActivity`):** fullscreen view with `FLAG_KEEP_SCREEN_ON`, `LOW_PROFILE` system bar mode, and an automatic reconnect screen when the PC is offline.
+- **Screen 2 — `FILE` (`FileHubActivity`):** offline hub featuring **`Leitura`** (Reading), **`Vídeos`** (Videos), **`Imagens`** (Images), and **`TV Digital`** (`com.telechips.android.isdbt`).
+  - **Built-in Reader (`ReaderActivity`):** opens `.bbook` folders (converted PDFs) and `.txt`/`.md`/`.html` files, remembers reading position to **"Continue where you left off"**, supports **Dark/Light mode**, **Sepia reading mode**, brightness control, and **double-tap / single-tap** control toggling.
+  - **Video Player (`VideoPlayerActivity`):** remembers timestamp to **"Continue where you left off"**, supports `.srt` subtitles and synced extra audio tracks, Volume/Brightness controls in the gear menu, and **double-tap to pause / switch tracks**.
+- **Rotation:** automatic sensor rotation (`sensorLandscape` on panel/hub/video and `fullSensor` on reading/images) plus a manual **`Invertida 180°`** (180° upside-down / cable-bottom) lock inside the `⚙` menu.
 
-### Compilar e instalar sem Android Studio (Ubuntu/Debian)
+### Build and install without Android Studio (Ubuntu/Debian)
 
 ```bash
 sudo apt install -y openjdk-17-jdk-headless aapt dalvik-exchange zipalign apksigner android-sdk-platform-23
@@ -59,32 +59,32 @@ chmod +x android-launcher/build.sh
 ./android-launcher/build.sh --install
 ```
 
-Depois de instalar, toque no botão **Home** no tablet e escolha **Bench Launcher → Sempre**.
+After installing, press the **Home** button on the tablet and choose **Bench Launcher → Always**.
 
 ---
 
-## 3. Enviar PDFs, Vídeos e Imagens (`send_to_tablet.py`)
+## 3. Send PDFs, Videos, and Images (`send_to_tablet.py`)
 
-Enviar PDF (convertido via `pdftoppm` em páginas rápidas `.bbook` para o leitor nativo):
+Send a PDF (converted via `pdftoppm` into fast `.bbook` pages for the native reader):
 
 ```bash
 ./send_to_tablet.py datasheet.pdf
 ```
 
-Enviar PDF puro sem converter (abre no leitor externo):
+Send a raw PDF without conversion (opens in an external reader):
 
 ```bash
-./send_to_tablet.py --raw-pdf documento.pdf
+./send_to_tablet.py --raw-pdf document.pdf
 ```
 
-Enviar vídeo para a memória interna ou cartão SD (`--dest sd`), convertendo para MP4 H.264 Baseline <=800px e extraindo legendas `.srt` e faixas de áudio extras (`ffmpeg`/`ffprobe`):
+Send a video to internal storage or the SD card (`--dest sd`), converting to MP4 H.264 Baseline `<=800px` and extracting `.srt` subtitles and extra audio tracks (`ffmpeg`/`ffprobe`):
 
 ```bash
-./send_to_tablet.py --convert aula.mkv
-./send_to_tablet.py --dest sd --convert filme.mkv
+./send_to_tablet.py --convert lecture.mkv
+./send_to_tablet.py --dest sd --convert movie.mkv
 ```
 
-Listar mídia já armazenada no tablet:
+List media currently stored on the tablet:
 
 ```bash
 ./send_to_tablet.py --list
@@ -92,8 +92,14 @@ Listar mídia já armazenada no tablet:
 
 ---
 
-## 4. Testes
+## 4. Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+---
+
+## License
+
+Distributed under the **MIT License** — see [LICENSE](LICENSE).

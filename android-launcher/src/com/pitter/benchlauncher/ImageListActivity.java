@@ -53,7 +53,7 @@ public class ImageListActivity extends Activity {
                     }
                 });
         root.addView(topBar, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, UiHelper.dp(this, 54)));
+                LinearLayout.LayoutParams.MATCH_PARENT, UiHelper.dp(this, 60)));
 
         View divider = new View(this);
         divider.setBackgroundColor(0xFF222D3D);

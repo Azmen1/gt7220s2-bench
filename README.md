@@ -47,7 +47,8 @@ Official app + Home launcher (`CATEGORY_HOME`) written in pure Java compatible w
 - **Home screen (`MainActivity`):** 2 centered tiles — **`PC PANEL`** (with green/red dot showing whether the PC is online) and **`file`**.
 - **Screen 1 — `PC PANEL` (`PcPanelActivity`):** fullscreen view with `FLAG_KEEP_SCREEN_ON`, `LOW_PROFILE` system bar mode, and an automatic reconnect screen when the PC is offline.
 - **Screen 2 — `FILE` (`FileHubActivity`):** offline hub featuring **`Leitura`** (Reading), **`Vídeos`** (Videos), **`Imagens`** (Images), and **`TV Digital`** (`com.telechips.android.isdbt`).
-  - **Built-in Reader (`ReaderActivity`):** opens `.bbook` folders (converted PDFs) and `.txt`/`.md`/`.html` files, remembers reading position to **"Continue where you left off"**, supports **Dark/Light mode**, **Sepia reading mode**, brightness control, and **double-tap / single-tap** control toggling.
+  - **Genre-organized Library (`ReadingListActivity`):** horizontal filter bar (`All`, genres, and `Uncategorized`), long-press genre assignment/creation, and automatic subfolder detection (e.g. `/mnt/sdcard/documents/Philosophy/`).
+  - **Built-in Reader (`ReaderActivity`):** opens `.epub` books (EPUB 2/3 with chapters, TOC, embedded images, and chapter/scroll memory), `.cbz` comics/manga (with **RTL Manga Mode** and natural page sorting), `.bbook` folders (converted PDFs), and `.txt`/`.md`/`.html` files; remembers reading position to **"Continue where you left off"**, supports **Dark/Light mode**, **Sepia reading mode**, font sizing, brightness control, and **double-tap / single-tap** control toggling.
   - **Video Player (`VideoPlayerActivity`):** remembers timestamp to **"Continue where you left off"**, supports `.srt` subtitles and synced extra audio tracks, Volume/Brightness controls in the gear menu, and **double-tap to pause / switch tracks**.
 - **Rotation:** automatic sensor rotation (`sensorLandscape` on panel/hub/video and `fullSensor` on reading/images) plus a manual **`Invertida 180°`** (180° upside-down / cable-bottom) lock inside the `⚙` menu.
 
@@ -64,6 +65,20 @@ After installing, press the **Home** button on the tablet and choose **Bench Lau
 ---
 
 ## 3. Send PDFs, Videos, and Images (`send_to_tablet.py`)
+
+Send `.cbz`/`.cbr` comics or image folders (`--manga` optimizes scans to `<=1200px` JPEG and converts WebP for Android 4.0.4 compatibility):
+
+```bash
+./send_to_tablet.py --manga volume01.cbz
+./send_to_tablet.py --manga ./chapter_01/
+```
+
+Send `.epub` books (read natively with chapters and TOC), optionally organized into a genre subfolder:
+
+```bash
+./send_to_tablet.py book.epub
+./send_to_tablet.py --genre "Philosophy" book.epub
+```
 
 Send a PDF (converted via `pdftoppm` into fast `.bbook` pages for the native reader):
 

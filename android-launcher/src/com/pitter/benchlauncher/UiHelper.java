@@ -21,6 +21,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -155,7 +156,41 @@ public final class UiHelper {
         }
     }
 
+    public static FrameLayout createOverlayCornerButton(
+            Context ctx,
+            int iconType,
+            boolean alignRight,
+            View.OnClickListener listener) {
+        FrameLayout hitZone = new FrameLayout(ctx);
+        hitZone.setClickable(true);
+        hitZone.setFocusable(true);
+        int outerPad = dp(ctx, 12);
+        int innerPad = dp(ctx, 22);
+        if (alignRight) {
+            hitZone.setPadding(innerPad, outerPad, outerPad, innerPad);
+        } else {
+            hitZone.setPadding(outerPad, outerPad, innerPad, innerPad);
+        }
+
+        LinearLayout visualBox = new LinearLayout(ctx);
+        visualBox.setGravity(Gravity.CENTER);
+        visualBox.setDuplicateParentStateEnabled(true);
+        applyCardBackground(visualBox, ctx, 0xCC161E29, 0xFF2563EB, BORDER_CARD, 1, 12);
+        int iconSz = dp(ctx, 26);
+        visualBox.addView(new VectorIconView(ctx, iconType, 0xFFFFFFFF, ACCENT_BLUE),
+                new LinearLayout.LayoutParams(iconSz, iconSz));
+
+        int visualSz = dp(ctx, 54);
+        hitZone.addView(visualBox, new FrameLayout.LayoutParams(visualSz, visualSz, Gravity.CENTER));
+        hitZone.setOnClickListener(listener);
+        return hitZone;
+    }
+
     public static void showHomeSettingsDialog(final Activity activity, final Runnable onIpChanged) {
+        showHomeSettingsDialog(activity, false, onIpChanged);
+    }
+
+    public static void showHomeSettingsDialog(final Activity activity, final boolean allowPortrait, final Runnable onIpChanged) {
         LinearLayout root = createDialogContainer(activity);
 
         addSectionTitle(activity, root, "Servidor PC (Bancada)");
@@ -206,7 +241,7 @@ public final class UiHelper {
                             public void onClick(DialogInterface d, int which) {
                                 Prefs.setRotationMode(activity, which);
                                 rotBtn.setText("Rota\u00e7\u00e3o da tela: " + rotationLabel(which));
-                                applyScreenRotation(activity, false);
+                                applyScreenRotation(activity, allowPortrait);
                                 d.dismiss();
                             }
                         })
@@ -253,6 +288,10 @@ public final class UiHelper {
     }
 
     public static void showReadingSettingsDialog(final Activity activity, final boolean showFontSize, final Runnable onStyleChanged) {
+        showReadingSettingsDialog(activity, showFontSize, false, onStyleChanged);
+    }
+
+    public static void showReadingSettingsDialog(final Activity activity, final boolean showFontSize, final boolean showMangaMode, final Runnable onStyleChanged) {
         LinearLayout root = createDialogContainer(activity);
 
         final CheckBox darkBox = new CheckBox(activity);
@@ -281,6 +320,21 @@ public final class UiHelper {
                 if (onStyleChanged != null) onStyleChanged.run();
             }
         });
+
+        if (showMangaMode) {
+            final CheckBox rtlBox = new CheckBox(activity);
+            rtlBox.setText("Modo Mang\u00e1 (Direita \u2192 Esquerda)");
+            rtlBox.setTextColor(Color.WHITE);
+            rtlBox.setChecked(Prefs.isMangaRtl(activity));
+            root.addView(rtlBox);
+            rtlBox.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Prefs.setMangaRtl(activity, rtlBox.isChecked());
+                    if (onStyleChanged != null) onStyleChanged.run();
+                }
+            });
+        }
 
         addBrightnessSeekBar(activity, root);
 

@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(topBar, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, UiHelper.dp(this, 54)));
+                LinearLayout.LayoutParams.MATCH_PARENT, UiHelper.dp(this, 60)));
 
         // Subtle divider
         View divider = new View(this);

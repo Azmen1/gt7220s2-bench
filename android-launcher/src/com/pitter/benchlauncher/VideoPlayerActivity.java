@@ -249,50 +249,45 @@ public class VideoPlayerActivity extends Activity {
             }
         });
 
-        int btnSize = UiHelper.dp(this, 48);
         int margin = UiHelper.dp(this, 14);
-        int iconSz = UiHelper.dp(this, 24);
 
-        // Top-left: Back arrow button
-        LinearLayout backBox = new LinearLayout(this);
-        backBox.setGravity(Gravity.CENTER);
-        UiHelper.applyCardBackground(backBox, this, 0xCC161E29, 0xFF2563EB, UiHelper.BORDER_CARD, 1, 12);
-        VectorIconView backIcon = new VectorIconView(this, VectorIconView.ICON_BACK, 0xFFFFFFFF, UiHelper.ACCENT_BLUE);
-        backBox.addView(backIcon, new LinearLayout.LayoutParams(iconSz, iconSz));
-        backBox.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                savePositionNow();
-                finish();
-            }
-        });
-        FrameLayout.LayoutParams backLp = new FrameLayout.LayoutParams(btnSize, btnSize);
+        // Top-left: Back arrow button (flush corner hit zone)
+        FrameLayout backBtn = UiHelper.createOverlayCornerButton(
+                this,
+                VectorIconView.ICON_BACK,
+                false,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        savePositionNow();
+                        finish();
+                    }
+                });
+        FrameLayout.LayoutParams backLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         backLp.gravity = Gravity.TOP | Gravity.LEFT;
-        backLp.leftMargin = margin;
-        backLp.topMargin = margin;
-        overlayLayer.addView(backBox, backLp);
+        overlayLayer.addView(backBtn, backLp);
 
-        // Top-right: Gear button (Volume + Brightness)
-        LinearLayout gearBox = new LinearLayout(this);
-        gearBox.setGravity(Gravity.CENTER);
-        UiHelper.applyCardBackground(gearBox, this, 0xCC161E29, 0xFF2563EB, UiHelper.BORDER_CARD, 1, 12);
-        VectorIconView gearIcon = new VectorIconView(this, VectorIconView.ICON_GEAR, 0xFFFFFFFF, UiHelper.ACCENT_BLUE);
-        gearBox.addView(gearIcon, new LinearLayout.LayoutParams(iconSz, iconSz));
-        gearBox.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                UiHelper.showVideoSettingsDialog(VideoPlayerActivity.this);
-            }
-        });
-        FrameLayout.LayoutParams gearLp = new FrameLayout.LayoutParams(btnSize, btnSize);
+        // Top-right: Gear button (Volume + Brightness, flush corner hit zone)
+        FrameLayout gearBtn = UiHelper.createOverlayCornerButton(
+                this,
+                VectorIconView.ICON_GEAR,
+                true,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        UiHelper.showVideoSettingsDialog(VideoPlayerActivity.this);
+                    }
+                });
+        FrameLayout.LayoutParams gearLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         gearLp.gravity = Gravity.TOP | Gravity.RIGHT;
-        gearLp.rightMargin = margin;
-        gearLp.topMargin = margin;
-        overlayLayer.addView(gearBox, gearLp);
+        overlayLayer.addView(gearBtn, gearLp);
 
         // Bottom controls bar
         LinearLayout bottomBar = new LinearLayout(this);
         bottomBar.setOrientation(LinearLayout.VERTICAL);
+        bottomBar.setClickable(true);
         UiHelper.applyCardBackground(bottomBar, this, 0xDD121821, 0xDD121821, UiHelper.BORDER_CARD, 1, 12);
         int bp = UiHelper.dp(this, 10);
         bottomBar.setPadding(bp, bp, bp, bp);

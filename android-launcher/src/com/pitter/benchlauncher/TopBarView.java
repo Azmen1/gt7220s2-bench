@@ -12,6 +12,7 @@ import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -54,43 +55,57 @@ public class TopBarView extends LinearLayout {
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
         setBackgroundColor(0xFF121821);
-        int padH = UiHelper.dp(context, 12);
-        int padV = UiHelper.dp(context, compact ? 4 : 5);
-        setPadding(padH, padV, padH, padV);
+        setPadding(0, 0, 0, 0);
 
         int titleSp = compact ? 17 : 19;
-        int backSz = UiHelper.dp(context, compact ? 20 : 24);
+        int backSz = UiHelper.dp(context, compact ? 22 : 24);
         int wifiSz = UiHelper.dp(context, compact ? 22 : 26);
         int wifiSp = compact ? 15 : 16;
         int battW = UiHelper.dp(context, compact ? 28 : 32);
         int battH = UiHelper.dp(context, compact ? 20 : 22);
         int battSp = compact ? 16 : 17;
         int clockSp = compact ? 22 : 25;
-        int gearSz = UiHelper.dp(context, compact ? 22 : 26);
+        int gearSz = UiHelper.dp(context, compact ? 24 : 26);
 
-        // Left area: optional Back arrow + Title
+        // Left area: optional Back arrow + Title (flush to left/top/bottom edges when clickable)
         LinearLayout leftBox = new LinearLayout(context);
         leftBox.setOrientation(HORIZONTAL);
         leftBox.setGravity(Gravity.CENTER_VERTICAL);
-        if (showBack && backListener != null) {
-            UiHelper.applyCardBackground(leftBox, context, 0xFF1A2433, UiHelper.BG_CARD_PRESSED, UiHelper.BORDER_CARD, 1, 8);
-            leftBox.setPadding(UiHelper.dp(context, 9), UiHelper.dp(context, 5), UiHelper.dp(context, 12), UiHelper.dp(context, 5));
-            VectorIconView backIcon = new VectorIconView(context, VectorIconView.ICON_BACK, UiHelper.TEXT_PRIMARY, UiHelper.ACCENT_BLUE);
-            leftBox.addView(backIcon, new LayoutParams(backSz, backSz));
-            leftBox.setOnClickListener(backListener);
-        }
-        this.leftBtn = leftBox;
 
         titleTv = new TextView(context);
         titleTv.setText(titleText);
         titleTv.setTextColor(UiHelper.ACCENT_BLUE);
         titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, titleSp);
         titleTv.getPaint().setFakeBoldText(true);
-        if (showBack) {
+
+        if (showBack && backListener != null) {
+            UiHelper.applyCardBackground(leftBox, context, 0xFF1A2433, UiHelper.BG_CARD_PRESSED, UiHelper.BORDER_CARD, 1, 8);
+            leftBox.setPadding(UiHelper.dp(context, 10), 0, UiHelper.dp(context, 14), 0);
+            leftBox.setDuplicateParentStateEnabled(true);
+            VectorIconView backIcon = new VectorIconView(context, VectorIconView.ICON_BACK, UiHelper.TEXT_PRIMARY, UiHelper.ACCENT_BLUE);
+            leftBox.addView(backIcon, new LayoutParams(backSz, backSz));
             titleTv.setPadding(UiHelper.dp(context, 8), 0, 0, 0);
+            leftBox.addView(titleTv);
+
+            FrameLayout leftHit = new FrameLayout(context);
+            leftHit.setClickable(true);
+            leftHit.setFocusable(true);
+            leftHit.setMinimumWidth(UiHelper.dp(context, 96));
+            int padV = UiHelper.dp(context, compact ? 4 : 5);
+            leftHit.setPadding(UiHelper.dp(context, 10), padV, UiHelper.dp(context, 16), padV);
+            leftHit.addView(leftBox, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    Gravity.CENTER_VERTICAL));
+            leftHit.setOnClickListener(backListener);
+            this.leftBtn = leftHit;
+            addView(leftHit, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+        } else {
+            leftBox.setPadding(UiHelper.dp(context, 14), 0, 0, 0);
+            leftBox.addView(titleTv);
+            this.leftBtn = leftBox;
+            addView(leftBox, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
         }
-        leftBox.addView(titleTv);
-        addView(leftBox, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
 
         // Flexible spacer
         View spacer = new View(context);
@@ -123,24 +138,36 @@ public class TopBarView extends LinearLayout {
         clockTv.setTextColor(0xFFFFFFFF);
         clockTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, clockSp);
         clockTv.getPaint().setFakeBoldText(true);
-        clockTv.setPadding(0, 0, UiHelper.dp(context, 14), 0);
+        clockTv.setPadding(0, 0, UiHelper.dp(context, gearListener != null ? 4 : 14), 0);
         addView(clockTv);
 
-        // Gear button
+        // Gear button (flush to right/top/bottom edges with generous hit zone)
+        FrameLayout gearHit = new FrameLayout(context);
+        gearHit.setMinimumWidth(UiHelper.dp(context, compact ? 64 : 74));
+        int gPadV = UiHelper.dp(context, compact ? 4 : 5);
+        gearHit.setPadding(UiHelper.dp(context, 14), gPadV, UiHelper.dp(context, 10), gPadV);
+
         LinearLayout gearBox = new LinearLayout(context);
         gearBox.setGravity(Gravity.CENTER);
+        gearBox.setMinimumWidth(UiHelper.dp(context, compact ? 40 : 46));
+        gearBox.setDuplicateParentStateEnabled(true);
         UiHelper.applyCardBackground(gearBox, context, 0xFF1A2433, UiHelper.BG_CARD_PRESSED, UiHelper.BORDER_CARD, 1, 8);
-        int gPad = UiHelper.dp(context, compact ? 6 : 7);
-        gearBox.setPadding(gPad, gPad, gPad, gPad);
         VectorIconView gearIcon = new VectorIconView(context, VectorIconView.ICON_GEAR, UiHelper.TEXT_PRIMARY, UiHelper.ACCENT_BLUE);
         gearBox.addView(gearIcon, new LayoutParams(gearSz, gearSz));
+        gearHit.addView(gearBox, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER));
+
         if (gearListener != null) {
-            gearBox.setOnClickListener(gearListener);
+            gearHit.setClickable(true);
+            gearHit.setFocusable(true);
+            gearHit.setOnClickListener(gearListener);
         } else {
-            gearBox.setVisibility(View.GONE);
+            gearHit.setVisibility(View.GONE);
         }
-        this.gearBtn = gearBox;
-        addView(gearBox);
+        this.gearBtn = gearHit;
+        addView(gearHit, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
 
         refreshAll();
     }

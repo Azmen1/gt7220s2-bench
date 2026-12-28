@@ -75,7 +75,7 @@ public class PcPanelActivity extends Activity {
                     }
                 });
         root.addView(topBar, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, UiHelper.dp(this, 44)));
+                LinearLayout.LayoutParams.MATCH_PARENT, UiHelper.dp(this, 50)));
 
         FrameLayout contentFrame = new FrameLayout(this);
 

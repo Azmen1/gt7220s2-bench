@@ -16,6 +16,8 @@ import java.util.Set;
 /** Scans internal storage (/mnt/sdcard) and external SD (/mnt/ext_sd) for media. */
 public final class MediaScannerUtil {
     public static final String TYPE_BBOOK = "BBOOK";
+    public static final String TYPE_EPUB = "EPUB";
+    public static final String TYPE_CBZ = "CBZ";
     public static final String TYPE_TEXT = "TEXT";
     public static final String TYPE_PDF_RAW = "PDF";
 
@@ -26,14 +28,20 @@ public final class MediaScannerUtil {
         public final String storageLabel;
         public final long sizeBytes;
         public final int pageCount;
+        public final String folderGenre;
 
         public MediaItem(String title, String path, String type, String storageLabel, long sizeBytes, int pageCount) {
+            this(title, path, type, storageLabel, sizeBytes, pageCount, "");
+        }
+
+        public MediaItem(String title, String path, String type, String storageLabel, long sizeBytes, int pageCount, String folderGenre) {
             this.title = title;
             this.path = path;
             this.type = type;
             this.storageLabel = storageLabel;
             this.sizeBytes = sizeBytes;
             this.pageCount = pageCount;
+            this.folderGenre = folderGenre == null ? "" : folderGenre;
         }
     }
 
@@ -51,47 +59,25 @@ public final class MediaScannerUtil {
 
     public static List<MediaItem> scanReadingItems() {
         String[][] roots = new String[][] {
-                { "/mnt/sdcard/documents", "Interno" },
-                { "/mnt/ext_sd/PDFs", "SD" },
-                { "/mnt/sdcard/Download", "Interno" },
-                { "/mnt/ext_sd/Download", "SD" }
+                { "/mnt/sdcard/documents", "Interno", "" },
+                { "/mnt/sdcard/Books", "Interno", "" },
+                { "/mnt/sdcard/Manga", "Interno", "Mang\u00e1" },
+                { "/mnt/ext_sd/PDFs", "SD", "" },
+                { "/mnt/ext_sd/Books", "SD", "" },
+                { "/mnt/ext_sd/Manga", "SD", "Mang\u00e1" },
+                { "/mnt/sdcard/Download", "Interno", "" },
+                { "/mnt/ext_sd/Download", "SD", "" }
         };
         List<MediaItem> result = new ArrayList<MediaItem>();
         Set<String> seenPaths = new HashSet<String>();
         Set<String> bbookStems = new HashSet<String>();
         List<File[]> rawPdfs = new ArrayList<File[]>();
         List<String> rawPdfLabels = new ArrayList<String>();
+        List<String> rawPdfGenres = new ArrayList<String>();
 
         for (int r = 0; r < roots.length; r++) {
             File dir = new File(roots[r][0]);
-            String label = roots[r][1];
-            if (!dir.exists() || !dir.isDirectory()) continue;
-            File[] children = dir.listFiles();
-            if (children == null) continue;
-            for (int i = 0; i < children.length; i++) {
-                File f = children[i];
-                String name = f.getName();
-                if (name.startsWith(".")) continue;
-                String lower = name.toLowerCase(Locale.US);
-
-                if (f.isDirectory() && lower.endsWith(".bbook")) {
-                    File[] pages = listBbookPages(f);
-                    if (pages.length > 0 && seenPaths.add(f.getAbsolutePath())) {
-                        String stem = stripExt(name);
-                        bbookStems.add(dir.getAbsolutePath() + "/" + stem.toLowerCase(Locale.US));
-                        result.add(new MediaItem(stem, f.getAbsolutePath(), TYPE_BBOOK, label, dirSize(pages), pages.length));
-                    }
-                } else if (f.isFile()) {
-                    if (lower.endsWith(".txt") || lower.endsWith(".md") || lower.endsWith(".html") || lower.endsWith(".htm")) {
-                        if (seenPaths.add(f.getAbsolutePath())) {
-                            result.add(new MediaItem(stripExt(name), f.getAbsolutePath(), TYPE_TEXT, label, f.length(), 1));
-                        }
-                    } else if (lower.endsWith(".pdf")) {
-                        rawPdfs.add(new File[] { dir, f });
-                        rawPdfLabels.add(label);
-                    }
-                }
-            }
+            scanReadingDir(dir, roots[r][1], roots[r][2], 0, seenPaths, bbookStems, rawPdfs, rawPdfLabels, rawPdfGenres, result);
         }
 
         for (int i = 0; i < rawPdfs.size(); i++) {
@@ -100,12 +86,66 @@ public final class MediaScannerUtil {
             String stem = stripExt(f.getName());
             String key = dir.getAbsolutePath() + "/" + stem.toLowerCase(Locale.US);
             if (!bbookStems.contains(key) && seenPaths.add(f.getAbsolutePath())) {
-                result.add(new MediaItem(stem, f.getAbsolutePath(), TYPE_PDF_RAW, rawPdfLabels.get(i), f.length(), 0));
+                result.add(new MediaItem(stem, f.getAbsolutePath(), TYPE_PDF_RAW, rawPdfLabels.get(i), f.length(), 0, rawPdfGenres.get(i)));
             }
         }
 
         sortByTitle(result);
         return result;
+    }
+
+    private static void scanReadingDir(
+            File dir,
+            String label,
+            String folderGenre,
+            int depth,
+            Set<String> seenPaths,
+            Set<String> bbookStems,
+            List<File[]> rawPdfs,
+            List<String> rawPdfLabels,
+            List<String> rawPdfGenres,
+            List<MediaItem> result) {
+        if (!dir.exists() || !dir.isDirectory()) return;
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (int i = 0; i < children.length; i++) {
+            File f = children[i];
+            String name = f.getName();
+            if (name.startsWith(".")) continue;
+            String lower = name.toLowerCase(Locale.US);
+
+            if (f.isDirectory()) {
+                if (lower.endsWith(".bbook")) {
+                    File[] pages = listBbookPages(f);
+                    if (pages.length > 0 && seenPaths.add(f.getAbsolutePath())) {
+                        String stem = stripExt(name);
+                        bbookStems.add(dir.getAbsolutePath() + "/" + stem.toLowerCase(Locale.US));
+                        result.add(new MediaItem(stem, f.getAbsolutePath(), TYPE_BBOOK, label, dirSize(pages), pages.length, folderGenre));
+                    }
+                } else if (depth == 0 && !lower.equals(".thumbnails")) {
+                    scanReadingDir(f, label, name.trim(), 1, seenPaths, bbookStems, rawPdfs, rawPdfLabels, rawPdfGenres, result);
+                }
+            } else if (f.isFile()) {
+                if (lower.endsWith(".txt") || lower.endsWith(".md") || lower.endsWith(".html") || lower.endsWith(".htm")) {
+                    if (seenPaths.add(f.getAbsolutePath())) {
+                        result.add(new MediaItem(stripExt(name), f.getAbsolutePath(), TYPE_TEXT, label, f.length(), 1, folderGenre));
+                    }
+                } else if (lower.endsWith(".epub")) {
+                    if (seenPaths.add(f.getAbsolutePath())) {
+                        result.add(new MediaItem(stripExt(name), f.getAbsolutePath(), TYPE_EPUB, label, f.length(), 0, folderGenre));
+                    }
+                } else if (lower.endsWith(".cbz")) {
+                    if (seenPaths.add(f.getAbsolutePath())) {
+                        String effectiveGenre = (folderGenre != null && folderGenre.length() > 0) ? folderGenre : "Mang\u00e1";
+                        result.add(new MediaItem(stripExt(name), f.getAbsolutePath(), TYPE_CBZ, label, f.length(), 0, effectiveGenre));
+                    }
+                } else if (lower.endsWith(".pdf")) {
+                    rawPdfs.add(new File[] { dir, f });
+                    rawPdfLabels.add(label);
+                    rawPdfGenres.add(folderGenre);
+                }
+            }
+        }
     }
 
     public static List<MediaItem> scanVideoItems() {

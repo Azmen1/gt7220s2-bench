@@ -41,7 +41,7 @@ public class FileHubActivity extends Activity {
                     }
                 });
         root.addView(topBar, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, UiHelper.dp(this, 54)));
+                LinearLayout.LayoutParams.MATCH_PARENT, UiHelper.dp(this, 60)));
 
         View divider = new View(this);
         divider.setBackgroundColor(0xFF222D3D);
@@ -56,7 +56,7 @@ public class FileHubActivity extends Activity {
         int cardH = UiHelper.dp(this, 192);
         int gap = UiHelper.dp(this, 14);
 
-        LinearLayout readCard = buildCard(VectorIconView.ICON_READ, UiHelper.ACCENT_BLUE, "Leitura", "PDF e Textos");
+        LinearLayout readCard = buildCard(VectorIconView.ICON_READ, UiHelper.ACCENT_BLUE, "Leitura", "EPUB, Mang\u00e1 e PDF");
         readCard.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

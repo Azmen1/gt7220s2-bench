@@ -3,6 +3,9 @@ package com.pitter.benchlauncher;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Persistent settings and reading/video playback resume state. */
 public final class Prefs {
     private static final String PREF_NAME = "bench_launcher_prefs";
@@ -16,6 +19,23 @@ public final class Prefs {
     public static final int ROTATION_AUTO = 0;
     public static final int ROTATION_REVERSE_180 = 1;
     public static final int ROTATION_NORMAL = 2;
+
+    public static final String GENRE_NONE_SENTINEL = "__NONE__";
+    public static final String[] DEFAULT_GENRES = new String[] {
+            "Cl\u00e1ssicos",
+            "Fic\u00e7\u00e3o",
+            "Filosofia",
+            "Fantasia",
+            "Mang\u00e1",
+            "Hist\u00f3ria",
+            "T\u00e9cnico",
+            "Estudos",
+            "Biografia"
+    };
+
+    private static final String KEY_CUSTOM_GENRES = "custom_genres_list";
+    private static final String KEY_SELECTED_READING_GENRE = "selected_reading_genre";
+    private static final String KEY_MANGA_RTL = "read_manga_rtl";
     private static final String KEY_READ_SEPIA = "read_sepia";
     private static final String KEY_READ_FONT_SP = "read_font_sp";
 
@@ -121,6 +141,18 @@ public final class Prefs {
         return prefs(ctx).getInt(key, 0);
     }
 
+    public static void saveEpubScroll(Context ctx, String path, int scrollY) {
+        if (path == null || path.length() == 0) return;
+        String key = "read_epub_scroll_" + Integer.toHexString(path.hashCode());
+        prefs(ctx).edit().putInt(key, Math.max(0, scrollY)).commit();
+    }
+
+    public static int getEpubScroll(Context ctx, String path) {
+        if (path == null) return 0;
+        String key = "read_epub_scroll_" + Integer.toHexString(path.hashCode());
+        return prefs(ctx).getInt(key, 0);
+    }
+
     public static String getLastReadPath(Context ctx) {
         return prefs(ctx).getString(KEY_LAST_READ_PATH, "");
     }
@@ -164,5 +196,89 @@ public final class Prefs {
 
     public static int getLastVideoPos(Context ctx) {
         return prefs(ctx).getInt(KEY_LAST_VIDEO_POS, 0);
+    }
+
+    public static String getBookGenreOverride(Context ctx, String path) {
+        if (path == null || path.length() == 0) return "";
+        String key = "book_genre_" + Integer.toHexString(path.hashCode());
+        return prefs(ctx).getString(key, "");
+    }
+
+    public static void setBookGenreOverride(Context ctx, String path, String genre) {
+        if (path == null || path.length() == 0) return;
+        String key = "book_genre_" + Integer.toHexString(path.hashCode());
+        String clean = genre == null ? "" : genre.trim();
+        if (clean.length() == 0) {
+            prefs(ctx).edit().putString(key, GENRE_NONE_SENTINEL).commit();
+        } else {
+            prefs(ctx).edit().putString(key, clean).commit();
+            addCustomGenre(ctx, clean);
+        }
+    }
+
+    public static String resolveBookGenre(Context ctx, MediaScannerUtil.MediaItem item) {
+        if (item == null) return "";
+        String override = getBookGenreOverride(ctx, item.path);
+        if (GENRE_NONE_SENTINEL.equals(override)) {
+            return "";
+        }
+        if (override.length() > 0) {
+            return override;
+        }
+        return item.folderGenre == null ? "" : item.folderGenre.trim();
+    }
+
+    public static List<String> getCustomGenres(Context ctx) {
+        String raw = prefs(ctx).getString(KEY_CUSTOM_GENRES, "");
+        List<String> list = new ArrayList<String>();
+        if (raw == null || raw.length() == 0) return list;
+        String[] parts = raw.split("\n");
+        for (int i = 0; i < parts.length; i++) {
+            String p = parts[i].trim();
+            if (p.length() > 0) {
+                list.add(p);
+            }
+        }
+        return list;
+    }
+
+    public static void addCustomGenre(Context ctx, String genre) {
+        if (genre == null) return;
+        String clean = genre.replace('\n', ' ').trim();
+        if (clean.length() == 0 || GENRE_NONE_SENTINEL.equals(clean)) return;
+        for (int i = 0; i < DEFAULT_GENRES.length; i++) {
+            if (DEFAULT_GENRES[i].equalsIgnoreCase(clean)) {
+                return;
+            }
+        }
+        List<String> existing = getCustomGenres(ctx);
+        for (int i = 0; i < existing.size(); i++) {
+            if (existing.get(i).equalsIgnoreCase(clean)) {
+                return;
+            }
+        }
+        existing.add(clean);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < existing.size(); i++) {
+            if (i > 0) sb.append('\n');
+            sb.append(existing.get(i));
+        }
+        prefs(ctx).edit().putString(KEY_CUSTOM_GENRES, sb.toString()).commit();
+    }
+
+    public static String getSelectedReadingGenre(Context ctx) {
+        return prefs(ctx).getString(KEY_SELECTED_READING_GENRE, "");
+    }
+
+    public static void setSelectedReadingGenre(Context ctx, String genre) {
+        prefs(ctx).edit().putString(KEY_SELECTED_READING_GENRE, genre == null ? "" : genre).commit();
+    }
+
+    public static boolean isMangaRtl(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_MANGA_RTL, true);
+    }
+
+    public static void setMangaRtl(Context ctx, boolean rtl) {
+        prefs(ctx).edit().putBoolean(KEY_MANGA_RTL, rtl).commit();
     }
 }

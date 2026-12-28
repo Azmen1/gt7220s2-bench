@@ -110,47 +110,42 @@ public class ImageViewerActivity extends Activity {
             }
         });
 
-        int btnSize = UiHelper.dp(this, 48);
         int margin = UiHelper.dp(this, 14);
-        int iconSz = UiHelper.dp(this, 24);
 
-        LinearLayout backBox = new LinearLayout(this);
-        backBox.setGravity(Gravity.CENTER);
-        UiHelper.applyCardBackground(backBox, this, 0xCC161E29, 0xFF2563EB, UiHelper.BORDER_CARD, 1, 12);
-        backBox.addView(new VectorIconView(this, VectorIconView.ICON_BACK, 0xFFFFFFFF, UiHelper.ACCENT_BLUE),
-                new LinearLayout.LayoutParams(iconSz, iconSz));
-        backBox.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
-        FrameLayout.LayoutParams backLp = new FrameLayout.LayoutParams(btnSize, btnSize);
+        FrameLayout backBtn = UiHelper.createOverlayCornerButton(
+                this,
+                VectorIconView.ICON_BACK,
+                false,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        finish();
+                    }
+                });
+        FrameLayout.LayoutParams backLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         backLp.gravity = Gravity.TOP | Gravity.LEFT;
-        backLp.leftMargin = margin;
-        backLp.topMargin = margin;
-        layer.addView(backBox, backLp);
+        layer.addView(backBtn, backLp);
 
-        LinearLayout gearBox = new LinearLayout(this);
-        gearBox.setGravity(Gravity.CENTER);
-        UiHelper.applyCardBackground(gearBox, this, 0xCC161E29, 0xFF2563EB, UiHelper.BORDER_CARD, 1, 12);
-        gearBox.addView(new VectorIconView(this, VectorIconView.ICON_GEAR, 0xFFFFFFFF, UiHelper.ACCENT_BLUE),
-                new LinearLayout.LayoutParams(iconSz, iconSz));
-        gearBox.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                UiHelper.showHomeSettingsDialog(ImageViewerActivity.this, null);
-            }
-        });
-        FrameLayout.LayoutParams gearLp = new FrameLayout.LayoutParams(btnSize, btnSize);
+        FrameLayout gearBtn = UiHelper.createOverlayCornerButton(
+                this,
+                VectorIconView.ICON_GEAR,
+                true,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        UiHelper.showHomeSettingsDialog(ImageViewerActivity.this, true, null);
+                    }
+                });
+        FrameLayout.LayoutParams gearLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         gearLp.gravity = Gravity.TOP | Gravity.RIGHT;
-        gearLp.rightMargin = margin;
-        gearLp.topMargin = margin;
-        layer.addView(gearBox, gearLp);
+        layer.addView(gearBtn, gearLp);
 
         LinearLayout bot = new LinearLayout(this);
         bot.setOrientation(LinearLayout.HORIZONTAL);
         bot.setGravity(Gravity.CENTER_VERTICAL);
+        bot.setClickable(true);
         UiHelper.applyCardBackground(bot, this, 0xDD121821, 0xDD121821, UiHelper.BORDER_CARD, 1, 12);
         int bp = UiHelper.dp(this, 8);
         bot.setPadding(bp, bp, bp, bp);
